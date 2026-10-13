@@ -245,16 +245,28 @@ export const siteUrl = 'https://garyabrigo.github.io';
 // Flag to reactivate the CV page/links once the PDFs are approved.
 // Publishing without a CV yet means CV_ENABLED must stay unset/false;
 // set CV_ENABLED=true (env var) to bring the nav link, footer link,
-// hero button and /cv/ + /en/cv/ pages back into the build.
+// hero button and /cv/ + /es/cv/ pages back into the build.
 export const cvEnabled = process.env.CV_ENABLED === 'true';
 
+// English is the default language and lives at the site root; Spanish lives under /es/.
+export function homeHref(lang: Lang, hash = ''): string {
+  return (lang === 'es' ? '/es/' : '/') + hash;
+}
+
+export function projectHref(lang: Lang, id: string): string {
+  return lang === 'es' ? `/es/proyectos/${id}/` : `/projects/${id}/`;
+}
+
+export function cvHref(lang: Lang): string {
+  return lang === 'es' ? '/es/cv/' : '/cv/';
+}
+
 export function getLanguagePath(path: string, targetLang: Lang): string {
-  const clean = path.replace(/^\/(en\/)?/, '/').replace(/\/$/, '') || '/';
-  if (targetLang === 'en') {
-    if (clean === '/') return '/en/';
-    return '/en' + clean;
-  }
-  return clean || '/';
+  const isEs = path === '/es' || path.startsWith('/es/');
+  let base = isEs ? path.slice(3) || '/' : path;
+  base = base.replace(/^\/proyectos\//, '/projects/');
+  if (targetLang === 'en') return base;
+  return '/es' + base.replace(/^\/projects\//, '/proyectos/');
 }
 
 // Ensure asset paths are absolute so they work from pages at any depth.

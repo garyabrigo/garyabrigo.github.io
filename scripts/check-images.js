@@ -12,9 +12,9 @@ const cvEnabled = process.env.CV_ENABLED === 'true';
 
 const pages = [
   '/',
-  '/en/',
-  ...(cvEnabled ? ['/cv/', '/en/cv/'] : []),
-  ...projects.flatMap(p => [`/proyectos/${p.id}/`, `/en/projects/${p.id}/`])
+  '/es/',
+  ...(cvEnabled ? ['/cv/', '/es/cv/'] : []),
+  ...projects.flatMap(p => [`/es/proyectos/${p.id}/`, `/projects/${p.id}/`])
 ];
 
 const failures = [];
@@ -90,7 +90,7 @@ for (const pagePath of pages) {
 }
 
 if (!cvEnabled) {
-  for (const cvPath of ['/cv/', '/en/cv/']) {
+  for (const cvPath of ['/cv/', '/es/cv/']) {
     const page = await browser.newPage();
     const response = await page.goto(`${BASE_URL}${cvPath}`, { waitUntil: 'networkidle0' }).catch(() => null);
     if (response && response.status() < 400) {

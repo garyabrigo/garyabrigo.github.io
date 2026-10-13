@@ -12,7 +12,7 @@ const browser = await puppeteer.launch({
 for (const project of projects) {
   const page = await browser.newPage();
   await page.setViewport({ width: 1280, height: 800 });
-  const url = `http://127.0.0.1:4321/proyectos/${project.id}/`;
+  const url = `http://127.0.0.1:4321/es/proyectos/${project.id}/`;
   await page.goto(url, { waitUntil: 'networkidle0' });
 
   const galleryInfo = await page.evaluate(() => {

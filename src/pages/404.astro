@@ -3,15 +3,15 @@ import Layout from '../layouts/Layout.astro';
 import { personal } from '../lib/data';
 ---
 
-<Layout lang="es" title={`404 · ${personal.name}`} description="Página no encontrada / Page not found" path="/">
+<Layout lang="en" title={`404 · ${personal.name}`} description="Page not found / Página no encontrada" path="/">
   <section class="section not-found">
     <div class="container not-found-inner">
       <p class="mono not-found-code">404</p>
-      <h1>Esta página no existe</h1>
-      <p lang="en">This page does not exist.</p>
+      <h1>This page does not exist</h1>
+      <p lang="es">Esta página no existe.</p>
       <div class="not-found-actions">
-        <a href="/" class="btn btn-primary">Volver al inicio</a>
-        <a href="/en/" class="btn btn-secondary" lang="en">Back to home</a>
+        <a href="/" class="btn btn-primary">Back to home</a>
+        <a href="/es/" class="btn btn-secondary" lang="es">Volver al inicio</a>
       </div>
     </div>
   </section>

@@ -1,5 +1,5 @@
 ---
-import { getMoreProjects, t, categories, meta, type Lang, getTools, assetPath } from '../lib/data';
+import { getMoreProjects, t, categories, meta, type Lang, getTools, assetPath, projectHref } from '../lib/data';
 
 export interface Props {
   lang: Lang;
@@ -33,7 +33,7 @@ const categoryList = [...new Set(more.map(p => p.category))];
     <div class="more-list">
       {more.map(project => (
         <a
-          href={`${lang === 'es' ? '/proyectos/' : '/en/projects/'}${project.id}/`}
+          href={projectHref(lang, project.id)}
           class="more-row"
           data-category={project.category}
           data-cover={assetPath(project.cover) || ''}

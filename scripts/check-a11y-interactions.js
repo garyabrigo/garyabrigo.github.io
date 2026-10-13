@@ -132,10 +132,10 @@ const browser = await puppeteer.launch({
   args: ['--no-sandbox', '--disable-setuid-sandbox']
 });
 
-await testMobileMenu(browser, '/', 'ES home');
-await testMobileMenu(browser, '/en/', 'EN home');
-await testLightboxFocusTrap(browser, '/proyectos/bank-customer-churn/', 'ES project detail');
-await testLightboxFocusTrap(browser, '/en/projects/bank-customer-churn/', 'EN project detail');
+await testMobileMenu(browser, '/es/', 'ES home');
+await testMobileMenu(browser, '/', 'EN home');
+await testLightboxFocusTrap(browser, '/es/proyectos/bank-customer-churn/', 'ES project detail');
+await testLightboxFocusTrap(browser, '/projects/bank-customer-churn/', 'EN project detail');
 
 await browser.close();
 

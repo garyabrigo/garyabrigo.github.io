@@ -7,10 +7,10 @@ const browser = await puppeteer.launch({
 });
 
 const urls = [
-  { path: '/', name: 'ES home' },
-  { path: '/en/', name: 'EN home' },
-  { path: '/proyectos/bank-customer-churn/', name: 'ES project detail' },
-  { path: '/en/projects/bank-customer-churn/', name: 'EN project detail' }
+  { path: '/es/', name: 'ES home' },
+  { path: '/', name: 'EN home' },
+  { path: '/es/proyectos/bank-customer-churn/', name: 'ES project detail' },
+  { path: '/projects/bank-customer-churn/', name: 'EN project detail' }
 ];
 
 for (const { path, name } of urls) {

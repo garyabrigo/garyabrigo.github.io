@@ -13,7 +13,7 @@ const failures = [];
 
 for (const lang of ['es', 'en']) {
   for (const project of projects) {
-    const path = lang === 'es' ? `/proyectos/${project.id}/` : `/en/projects/${project.id}/`;
+    const path = lang === 'es' ? `/es/proyectos/${project.id}/` : `/projects/${project.id}/`;
     const page = await browser.newPage();
     await page.setViewport({ width: 1280, height: 900 });
     await page.goto(`${BASE_URL}${path}`, { waitUntil: 'networkidle0' });

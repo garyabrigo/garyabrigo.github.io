@@ -11,7 +11,7 @@ export function getStaticPaths() {
 
 const { id } = Astro.params;
 const project = getProjectById(id as string);
-const lang: Lang = 'es';
+const lang: Lang = 'en';
 const m = meta[lang];
 
 if (!project) {
@@ -23,7 +23,7 @@ const title = `${t(project.title, lang)} · ${personal.name}`;
 const description = t(project.tagline, lang);
 ---
 
-<Layout lang={lang} title={title} description={description} path={`/proyectos/${project.id}/`}>
+<Layout lang={lang} title={title} description={description} path={`/projects/${project.id}/`}>
   <article class="project-detail">
     <div class="container">
       <a href="/#projects" class="back-link">← {m.back}</a>
@@ -94,7 +94,7 @@ const description = t(project.tagline, lang);
           <h2>{m.links}</h2>
           <div class="links-list">
             {project.links.repo && (
-              <a href={project.links.repo} class="btn btn-secondary" target="_blank" rel="noopener noreferrer">Repositorio</a>
+              <a href={project.links.repo} class="btn btn-secondary" target="_blank" rel="noopener noreferrer">Repository</a>
             )}
             {project.links.demo && (
               <a href={project.links.demo} class="btn btn-secondary" target="_blank" rel="noopener noreferrer">Demo</a>
@@ -194,12 +194,6 @@ const description = t(project.tagline, lang);
     color: var(--accent-text);
     font-size: 0.95rem;
     margin-top: 1rem;
-  }
-
-  .gallery-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-    gap: 1rem;
   }
 
   .tools-list {

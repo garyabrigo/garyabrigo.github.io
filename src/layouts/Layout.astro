@@ -1,7 +1,7 @@
 ---
 import '../styles/global.css';
 import Particles from '../components/Particles.astro';
-import { getLanguagePath, personal, nav, siteUrl, cvEnabled, type Lang } from '../lib/data';
+import { getLanguagePath, homeHref, cvHref, personal, nav, siteUrl, cvEnabled, type Lang } from '../lib/data';
 
 export interface Props {
   lang: Lang;
@@ -54,16 +54,16 @@ const labels = nav[lang];
     <a href="#main" class="skip-link">{lang === 'es' ? 'Saltar al contenido' : 'Skip to content'}</a>
     <header class="site-header">
       <div class="container header-inner">
-        <a href={lang === 'es' ? '/' : '/en/'} class="logo" aria-label={lang === 'es' ? 'Inicio' : 'Home'}>
+        <a href={homeHref(lang)} class="logo" aria-label={lang === 'es' ? 'Inicio' : 'Home'}>
           <span class="logo-mark">Gary <span class="logo-accent">Abrigo</span></span>
         </a>
         <nav class="main-nav" id="site-nav" aria-label={lang === 'es' ? 'Navegación principal' : 'Main navigation'}>
           <ul>
-            <li><a href={lang === 'es' ? '/#projects' : '/en/#projects'}>{labels.projects}</a></li>
-            <li><a href={lang === 'es' ? '/#about' : '/en/#about'}>{labels.about}</a></li>
-            <li><a href={lang === 'es' ? '/#contact' : '/en/#contact'}>{labels.contact}</a></li>
+            <li><a href={homeHref(lang, '#projects')}>{labels.projects}</a></li>
+            <li><a href={homeHref(lang, '#about')}>{labels.about}</a></li>
+            <li><a href={homeHref(lang, '#contact')}>{labels.contact}</a></li>
             {cvEnabled && (
-              <li><a href={lang === 'es' ? '/cv/' : '/en/cv/'}>{labels.cv}</a></li>
+              <li><a href={cvHref(lang)}>{labels.cv}</a></li>
             )}
           </ul>
         </nav>
@@ -100,7 +100,7 @@ const labels = nav[lang];
           <a href={personal.github} target="_blank" rel="noopener noreferrer">GitHub</a>
           <a href={personal.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a>
           {cvEnabled && (
-            <a href={lang === 'es' ? '/cv/' : '/en/cv/'}>{labels.cv}</a>
+            <a href={cvHref(lang)}>{labels.cv}</a>
           )}
           <a href={otherPath} lang={otherLang}>{otherLang === 'es' ? 'Español' : 'English'}</a>
         </div>

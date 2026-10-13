@@ -24,7 +24,7 @@ const hiddenSelectors = [
   '.about-bio .sw', '.about-education > *', '.contact-inner > *', '.detail-block', '.project-header > *'
 ];
 
-for (const [path, label] of [['/', 'ES home'], ['/en/', 'EN home'], ['/proyectos/bank-customer-churn/', 'ES detail']]) {
+for (const [path, label] of [['/', 'EN home'], ['/es/', 'ES home'], ['/es/proyectos/bank-customer-churn/', 'ES detail']]) {
   const page = await browser.newPage();
   await page.setViewport({ width: 1440, height: 900 });
   await page.goto(BASE + path, { waitUntil: 'networkidle0' });

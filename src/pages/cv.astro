@@ -2,7 +2,7 @@
 import Layout from '../layouts/Layout.astro';
 import { meta, personal, type Lang } from '../lib/data';
 
-const lang: Lang = 'es';
+const lang: Lang = 'en';
 const m = meta[lang];
 ---
 
@@ -11,18 +11,16 @@ const m = meta[lang];
     <div class="container cv-inner">
       <h1>CV</h1>
       <p class="cv-lead">
-        {lang === 'es'
-          ? 'Aquí encontrarás los enlaces a los PDF del CV en español e inglés cuando estén aprobados.'
-          : 'Here you will find links to the CV PDFs in Spanish and English once they are approved.'}
+        {m.contactText}
       </p>
 
       <div class="cv-grid">
         <div class="cv-card">
-          <h2>CV en español</h2>
+          <h2>CV in English</h2>
           <p class="cv-status">{m.cvComing}</p>
         </div>
         <div class="cv-card">
-          <h2>CV in English</h2>
+          <h2>CV en español</h2>
           <p class="cv-status">{m.cvComing}</p>
         </div>
       </div>
