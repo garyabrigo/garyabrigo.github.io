@@ -8,6 +8,7 @@ export interface Props {
 const { lang } = Astro.props;
 const m = meta[lang];
 const edu = education[lang];
+const agentHref = lang === 'es' ? '/es/proyectos/agente-ia-marketing/' : '/projects/agente-ia-marketing/';
 ---
 
 <section id="about" data-place class="section about-section">
@@ -18,7 +19,10 @@ const edu = education[lang];
     </div>
     <div class="about-grid">
       <div class="about-bio">
-        <p>{m.aboutText}</p>
+        {m.aboutText.map(text => <p>{text}</p>)}
+        <h3>{m.agentsTitle}</h3>
+        <p>{m.agentsText}</p>
+        <p><a href={agentHref}>{m.agentsLink}</a></p>
       </div>
       <div class="about-education">
         <h3>{m.educationTitle}</h3>
@@ -62,7 +66,18 @@ const edu = education[lang];
   }
 
   .about-bio p {
-    margin: 0;
+    margin: 0 0 1.1rem;
+  }
+
+  .about-bio a {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .about-bio h3 {
+    margin: 2rem 0 0.75rem;
+    color: var(--ink);
+    font-size: 1.15rem;
   }
 
   .about-education h3 {

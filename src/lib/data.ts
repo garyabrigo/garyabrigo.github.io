@@ -133,7 +133,14 @@ export function getToolGroups() {
   for (const tool of toolGroups.flatMap(g => g.tools)) {
     if (!used.has(tool)) throw new Error(`No project uses this tool: ${tool}`);
   }
-  return toolGroups;
+  // Assistants used to do the work, not listed in any single project.
+  return [
+    ...toolGroups,
+    {
+      name: { es: 'Agentes de IA', en: 'AI agents' },
+      tools: ['Claude Code', 'Codex', 'OpenCode', 'GitHub Copilot']
+    }
+  ];
 }
 
 export function getCourse(project: Project, lang: Lang): string {
@@ -182,7 +189,14 @@ export const meta = {
     projectsIntro: (n: number, themes: number) => `${n} proyectos en ${themes} temas. Elige un tema o recórrelos todos.`,
     themesLabel: 'Temas de los proyectos',
     aboutTitle: 'Sobre mí',
-    aboutText: 'Contador/Auditor y Analista de Datos con base contable. Especializado en extracción, validación y reporting estratégico de datos clave (ventas, inventario, nóminas/ISR). Domino Excel avanzado, SQL, Python, Power BI, Looker Studio y Databricks para automatizar procesos y generar inteligencia de negocio. Formación continua en Data Science e IT Management.',
+    aboutText: [
+      'Soy contador público y auditor, y analista de datos. Trabajo en Corporación Multi Inversiones (CMI), donde convierto datos financieros en reportes y tableros para Gerencia y automatizo tareas de los cierres contables.',
+      'Allí desarrollé una base financiera centralizada con SharePoint, Power Query, Power Automate y Power Apps que alimenta tableros en Power BI, y una aplicación en Python y PostgreSQL que genera asientos contables y guarda su historial para validarlos.',
+      'Hoy curso la Especialización en Data Science y la Maestría en IT Management, donde trabajo con machine learning, deep learning y Databricks.'
+    ],
+    agentsTitle: 'Cómo trabajo con agentes de IA',
+    agentsText: 'Uso Claude Code, Codex y OpenCode para programar, analizar datos y documentar, a veces con varios agentes en paralelo. En el día a día también uso GitHub Copilot y Microsoft 365 Copilot. Reviso las cifras contra su fuente antes de publicarlas.',
+    agentsLink: 'Ver el agente de marketing que hicimos en grupo',
     educationTitle: 'Formación',
     certificationsTitle: 'Certificaciones',
     contactTitle: 'Contacto',
@@ -223,7 +237,14 @@ export const meta = {
     projectsIntro: (n: number, themes: number) => `${n} projects across ${themes} themes. Pick a theme or browse them all.`,
     themesLabel: 'Project themes',
     aboutTitle: 'About me',
-    aboutText: 'Accountant/Auditor and Data Analyst with an accounting background. Specialised in extracting, validating and strategically reporting key data (sales, inventory, payroll/ISR). Advanced Excel, SQL, Python, Power BI, Looker Studio and Databricks for process automation and business intelligence. Continuing education in Data Science and IT Management.',
+    aboutText: [
+      'I am a public accountant and auditor, and a data analyst. I work at Corporación Multi Inversiones (CMI), where I turn financial data into reports and dashboards for management and automate accounting-close tasks.',
+      'There I built a centralised financial database with SharePoint, Power Query, Power Automate and Power Apps that feeds Power BI dashboards, and a Python and PostgreSQL application that generates journal entries and keeps their history for validation.',
+      'I am currently studying a Specialisation in Data Science and a Master in IT Management, working with machine learning, deep learning and Databricks.'
+    ],
+    agentsTitle: 'How I work with AI agents',
+    agentsText: 'I use Claude Code, Codex and OpenCode to write code, analyse data and document work, sometimes with several agents in parallel. Day to day I also use GitHub Copilot and Microsoft 365 Copilot. I check figures against their source before publishing them.',
+    agentsLink: 'See the marketing agent we built as a team',
     educationTitle: 'Education',
     certificationsTitle: 'Certifications',
     contactTitle: 'Contact',
@@ -260,8 +281,13 @@ export const education = {
 };
 
 export const certifications = [
-  { name: 'Microsoft Certified: Power Platform Fundamentals (PL-900)', issuer: 'Microsoft', date: '2025' },
+  { name: 'Real-World AI with Claude', issuer: 'Advancing Women in Tech', date: '2026' },
+  { name: 'Comunicación efectiva para el líder actual', issuer: 'Tecnológico de Monterrey', date: '2026' },
+  { name: 'Harnessing the Power of Data with Power BI', issuer: 'Microsoft', date: '2026' },
+  { name: 'Preparing Data for Analysis with Microsoft Excel', issuer: 'Microsoft', date: '2026' },
   { name: 'Databricks Fundamentals Accreditation', issuer: 'Databricks', date: '2026' },
+  { name: 'Microsoft Certified: Power Platform Fundamentals (PL-900)', issuer: 'Microsoft', date: '2025' },
+  { name: 'Programa ONE Tech Foundation G8 - Data Science', issuer: 'Alura Latam', date: '2025' },
   { name: 'Lean Six Sigma Yellow Belt Certified', issuer: 'Corporación Multi Inversiones', date: '2025' }
 ];
 
@@ -339,7 +365,7 @@ export const toolGroups = [
   { name: { es: 'Análisis', en: 'Analysis' }, tools: ['Python', 'pandas', 'SQL', 'R'] },
   { name: { es: 'Modelos', en: 'Models' }, tools: ['scikit-learn', 'TensorFlow / Keras', 'PyTorch', 'MLflow'] },
   { name: { es: 'Datos en plataforma', en: 'Data platforms' }, tools: ['Databricks', 'PySpark', 'Confluent Cloud (Kafka)', 'Unity Catalog'] },
-  { name: { es: 'Presentación', en: 'Presentation' }, tools: ['Looker Studio', 'Streamlit', 'matplotlib', 'Vercel'] }
+  { name: { es: 'Presentación', en: 'Presentation' }, tools: ['Power BI', 'Looker Studio', 'Streamlit', 'matplotlib', 'Vercel'] }
 ];
 
 // Real cover dimensions, so lazy images reserve their space and theme links land where they should.
