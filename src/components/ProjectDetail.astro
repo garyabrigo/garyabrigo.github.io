@@ -1,0 +1,317 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Gallery from './Gallery.astro';
+import {
+  getThemes, t, meta, getTools, getResults, getCourse, getTeam, homeHref, projectHref, isSleepyApp,
+  personal, type Lang, type Project
+} from '../lib/data';
+
+export interface Props {
+  lang: Lang;
+  project: Project;
+}
+
+const { lang, project } = Astro.props;
+const m = meta[lang];
+const results = getResults(project, lang);
+const theme = getThemes().find(th => th.id === project.theme)!;
+const position = theme.projects.findIndex(p => p.id === project.id);
+const previous = theme.projects[position - 1];
+const next = theme.projects[position + 1];
+const demo = project.links.demo;
+---
+
+<Layout
+  lang={lang}
+  title={`${t(project.title, lang)} · ${personal.name}`}
+  description={t(project.tagline, lang)}
+  path={projectHref(lang, project.id)}
+>
+  <article class="project-detail">
+    <div class="container">
+      <a href={homeHref(lang, `#${project.theme}`)} class="back-link">← {t(theme.title, lang)}</a>
+
+      <header class="project-header">
+        <h1 class="project-title">{t(project.title, lang)}</h1>
+        <p class="project-tagline">{t(project.tagline, lang)}</p>
+        <p class="project-meta">
+          {[t(project.context.type, lang), getTeam(project, lang), getCourse(project, lang)].join('. ')}
+        </p>
+      </header>
+
+      {(project.headline || demo) && (
+        <div class="project-lead">
+          {project.headline && (
+            <p class="key-result">
+              <span class="visually-hidden">{m.keyResult}: </span>
+              <strong>{t(project.headline.value, lang)}</strong>
+              <span>{t(project.headline.label, lang)}</span>
+            </p>
+          )}
+          {demo && (
+            <div class="app-link">
+              <a href={demo} class="btn btn-primary" target="_blank" rel="noopener noreferrer">
+                {m.openApp}<span class="visually-hidden"> ({m.newTab})</span>
+              </a>
+              {isSleepyApp(demo) && <p>{m.appNote}</p>}
+            </div>
+          )}
+        </div>
+      )}
+
+      <section class="detail-block" id="problem" data-place>
+        <h2>{m.problem}</h2>
+        <p>{t(project.problem, lang)}</p>
+      </section>
+
+      {project.gallery.length > 0 && (
+        <Gallery lang={lang} images={project.gallery} alts={project.gallery_alt?.map(a => t(a, lang))} title={t(project.title, lang)} />
+      )}
+
+      {results.items.length > 0 && (
+        <section class="detail-block" id="results" data-place>
+          <h2>{m.results}</h2>
+          <ul class="results-list">
+            {results.items.map(item => <li>{item}</li>)}
+          </ul>
+          {results.note && <p class="results-note">{results.note}</p>}
+        </section>
+      )}
+
+      <section class="detail-block" id="data" data-place>
+        <h2>{m.data}</h2>
+        <p>{t(project.data, lang)}</p>
+        {project.data_source_url && (
+          <p>
+            <a class="text-link" href={project.data_source_url} target="_blank" rel="noopener noreferrer">
+              {lang === 'es' ? 'Fuente de datos' : 'Data source'}
+            </a>
+          </p>
+        )}
+      </section>
+
+      <section class="detail-block" id="methods" data-place>
+        <h2>{m.methods}</h2>
+        <ul>
+          {project.methods[lang].map(method => <li>{method}</li>)}
+        </ul>
+      </section>
+
+      <section class="detail-block" id="tools" data-place>
+        <h2>{m.tools}</h2>
+        <p>{getTools(project).join(', ')}</p>
+      </section>
+
+      {project.links.repo && (
+        <section class="detail-block">
+          <h2>{m.links}</h2>
+          <a class="text-link" href={project.links.repo} target="_blank" rel="noopener noreferrer">{lang === 'es' ? 'Repositorio' : 'Repository'}</a>
+        </section>
+      )}
+
+      <p class="authorship-note">{t(project.context.authorship_note, lang)}</p>
+
+      <nav class="project-nav" aria-label={`${m.moreIn}: ${t(theme.title, lang)}`}>
+        {previous && (
+          <a href={projectHref(lang, previous.id)} rel="prev">
+            <span>{m.prevProject}</span>
+            <strong>{t(previous.title, lang)}</strong>
+          </a>
+        )}
+        {next && (
+          <a href={projectHref(lang, next.id)} rel="next" class="project-nav-next">
+            <span>{m.nextProject}</span>
+            <strong>{t(next.title, lang)}</strong>
+          </a>
+        )}
+      </nav>
+    </div>
+  </article>
+</Layout>
+
+<style>
+  .project-detail {
+    padding: 2rem 0 5rem;
+  }
+
+  .back-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    margin-bottom: 1.5rem;
+    color: var(--muted);
+    text-decoration: underline;
+    text-decoration-color: var(--chip-border);
+    text-underline-offset: 4px;
+  }
+
+  .back-link:hover,
+  .back-link:focus {
+    color: var(--ink);
+    text-decoration-color: currentColor;
+  }
+
+  .project-title {
+    max-width: 22ch;
+    margin: 0 0 1rem;
+    font-size: clamp(2.1rem, 5.5vw, 4rem);
+    letter-spacing: -0.035em;
+    line-height: 1.05;
+  }
+
+  .project-tagline {
+    max-width: 58ch;
+    margin: 0 0 1rem;
+    font-size: 1.25rem;
+    line-height: 1.5;
+  }
+
+  .project-meta {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+
+  .project-lead {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 2rem 4rem;
+    margin-top: 3rem;
+    padding: 2rem 0;
+    border-block: 1px solid var(--chip-border);
+  }
+
+  .key-result {
+    display: grid;
+    gap: 0.5rem;
+    margin: 0;
+  }
+
+  .key-result strong {
+    font-size: clamp(3rem, 8vw, 5.5rem);
+    font-weight: 600;
+    letter-spacing: -0.045em;
+    line-height: 1;
+    color: var(--accent-text);
+  }
+
+  .key-result span {
+    max-width: 38ch;
+    font-size: 1.15rem;
+  }
+
+  .app-link {
+    max-width: 20rem;
+  }
+
+  .app-link p {
+    margin: 0.75rem 0 0;
+    color: var(--muted);
+    font-size: 0.9rem;
+  }
+
+  .detail-block {
+    display: grid;
+    grid-template-columns: 14rem minmax(0, 68ch);
+    gap: 0.75rem 2rem;
+    margin-top: 3.5rem;
+  }
+
+  .detail-block > * {
+    grid-column: 2;
+    margin-block: 0;
+  }
+
+  .detail-block > h2 {
+    grid-column: 1;
+    font-size: 1.35rem;
+  }
+
+  .detail-block > p,
+  .detail-block > ul {
+    color: var(--muted);
+  }
+
+  .detail-block > ul {
+    display: grid;
+    gap: 0.6rem;
+    padding-left: 1.15rem;
+  }
+
+  .detail-block > .results-list {
+    gap: 1rem;
+    color: var(--ink);
+    font-size: 1.1rem;
+  }
+
+  .results-list li::marker {
+    color: var(--accent);
+  }
+
+  .detail-block > .results-note {
+    margin-top: 0.5rem;
+    padding: 1rem 1.25rem;
+    border-radius: 8px;
+    background: var(--surface);
+    font-size: 0.95rem;
+  }
+
+  .text-link {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .authorship-note {
+    margin: 4rem 0 0;
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+
+  .project-nav {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+    margin-top: 1.5rem;
+    border-top: 1px solid var(--chip-border);
+  }
+
+  .project-nav a {
+    display: grid;
+    gap: 0.25rem;
+    align-content: start;
+    padding: 1.5rem 0;
+    text-underline-offset: 4px;
+  }
+
+  .project-nav-next {
+    grid-column: 2;
+    text-align: right;
+  }
+
+  .project-nav span {
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+
+  .project-nav strong {
+    font-size: 1.15rem;
+    font-weight: 600;
+    line-height: 1.35;
+  }
+
+  @media (max-width: 768px) {
+    .detail-block {
+      grid-template-columns: minmax(0, 1fr);
+      margin-top: 2.75rem;
+    }
+    .detail-block > *,
+    .detail-block > h2 {
+      grid-column: 1;
+    }
+    .project-lead {
+      margin-top: 2rem;
+    }
+  }
+</style>

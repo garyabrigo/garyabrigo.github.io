@@ -1,11 +1,17 @@
 ---
-import { personal, cvEnabled, cvHref, type Lang } from '../lib/data';
+import { personal, cvEnabled, cvHref, projectHref, type Lang } from '../lib/data';
 
 export interface Props {
   lang: Lang;
 }
 
 const { lang } = Astro.props;
+
+// Weekly sales change versus the same week of 2025, January to June 2026, from the Chapincito case
+// (project 27): 23 healthy stores and the 7 that are losing sales.
+const healthy = [7.1, 6.7, 8.0, 6.2, 6.9, 7.7, 4.7, 9.3, 9.7, 8.7, 8.2, 8.8, 7.3, 8.1, 8.3, 5.9, 8.9, 8.2, 7.4, 9.2, 7.6, 8.9, 8.8, 6.0, 8.5, 7.9];
+const falling = [-8.5, -12.9, -14.5, -13.8, -14.6, -13.1, -19.2, -20.5, -21.4, -21.9, -24.0, -25.1, -26.8, -27.3, -28.5, -32.4, -31.2, -32.9, -35.8, -36.6, -37.0, -38.0, -38.5, -39.5, -41.1, -41.8];
+const line = (v: number[]) => v.map((y, i) => `${i ? 'L' : 'M'}${(i * 14).toFixed(0)},${(40 - y * 3.4).toFixed(1)}`).join(' ');
 ---
 
 <section class="hero" aria-label={lang === 'es' ? 'Presentación' : 'Introduction'}>
@@ -41,7 +47,7 @@ const { lang } = Astro.props;
     <div class="hero-content">
       <p class="hero-greeting">{lang === 'es' ? 'Hola, soy' : 'Hi, I’m'}</p>
       <h1 class="hero-name" aria-label="Gary Abrigo">
-        <span class="terminal-line" data-type-text="Gary Abrigo" aria-hidden="true"></span><span class="terminal-cursor" aria-hidden="true">|</span>
+        <span class="terminal-line" aria-hidden="true">Gary Abrigo</span><span class="terminal-cursor" aria-hidden="true">|</span>
       </h1>
       <p class="hero-role">{lang === 'es' ? 'Analista de datos · Data Science' : 'Data Analyst · Data Science'}</p>
       <p class="hero-tagline">
@@ -58,28 +64,20 @@ const { lang } = Astro.props;
         <a href={personal.linkedin} class="btn btn-secondary" target="_blank" rel="noopener noreferrer">LinkedIn</a>
       </div>
     </div>
-    <div class="hero-chart" aria-hidden="true">
-      <svg viewBox="0 0 400 200" class="chart-svg" preserveAspectRatio="xMidYMid meet">
-        <defs>
-          <linearGradient id="chartGradient" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stop-color="#8AA4C8" stop-opacity="0.25" />
-            <stop offset="100%" stop-color="#8AA4C8" stop-opacity="0" />
-          </linearGradient>
-        </defs>
-        <text x="20" y="30" class="chart-label" fill="#A1A1A1">Churn by age · proyecto 01</text>
-        <g transform="translate(40, 40)">
-          <line x1="0" y1="140" x2="340" y2="140" class="chart-axis" />
-          <line x1="0" y1="140" x2="0" y2="0" class="chart-axis" />
-          <text x="0" y="155" class="chart-tick" fill="#A1A1A1">18</text>
-          <text x="80" y="155" class="chart-tick" fill="#A1A1A1">35</text>
-          <text x="160" y="155" class="chart-tick" fill="#A1A1A1">50</text>
-          <text x="240" y="155" class="chart-tick" fill="#A1A1A1">65</text>
-          <text x="320" y="155" class="chart-tick" fill="#A1A1A1">80</text>
-          <path d="M0,120 C40,115 60,100 90,90 S140,75 170,55 S220,10 250,8 S300,30 340,25" class="chart-line" fill="none" />
-          <path d="M0,120 C40,115 60,100 90,90 S140,75 170,55 S220,10 250,8 S300,30 340,25 L340,140 L0,140 Z" class="chart-area" fill="url(#chartGradient)" />
+    <a class="hero-chart" href={projectHref(lang, 'chapincito-ventas')}>
+      <span class="hero-chart-title">{lang === 'es' ? 'El promedio escondía siete tiendas en caída' : 'The average was hiding seven stores in decline'}</span>
+      <svg viewBox="-4 -8 462 206" class="chart-svg" aria-hidden="true">
+        <g class="chart-back">
+          <path d="M0,40 H350" class="chart-zero" />
+          <path d={line(healthy)} class="chart-line chart-line-healthy" pathLength="1" />
         </g>
+        <path d={line(falling)} class="chart-line chart-line-falling" pathLength="1" />
+        <text x="358" y="19" class="chart-label">{lang === 'es' ? '23 tiendas' : '23 stores'}</text>
+        <text x="358" y="177" class="chart-value">{lang === 'es' ? '−41.8 %' : '−41.8%'}</text>
+        <text x="358" y="195" class="chart-label">{lang === 'es' ? '7 tiendas' : '7 stores'}</text>
       </svg>
-    </div>
+      <span class="hero-chart-note">{lang === 'es' ? 'Ventas semanales frente al año anterior, enero a junio. Caso Chapincito, datos ficticios.' : 'Weekly sales versus the previous year, January to June. Chapincito case, fictitious data.'}</span>
+    </a>
   </div>
 </section>
 
@@ -126,31 +124,6 @@ const { lang } = Astro.props;
       });
     }, { passive: true });
   })();
-
-  // Terminal typing effect for hero name
-  (function () {
-    const el = document.querySelector('[data-type-text]') as HTMLElement;
-    const cursor = document.querySelector('.terminal-cursor') as HTMLElement;
-    if (!el) return;
-    const text = el.getAttribute('data-type-text') || '';
-    const reduce = matchMedia('(prefers-reduced-motion: reduce)');
-    if (reduce.matches) {
-      el.textContent = text;
-      return;
-    }
-    el.textContent = '';
-    let i = 0;
-    function type() {
-      if (i <= text.length) {
-        el.textContent = text.slice(0, i);
-        i++;
-        setTimeout(type, i === 1 ? 400 : 60 + Math.random() * 80);
-      } else if (cursor) {
-        cursor.classList.add('terminal-cursor-blink');
-      }
-    }
-    setTimeout(type, 600);
-  })();
 </script>
 
 <style>
@@ -162,7 +135,7 @@ const { lang } = Astro.props;
     min-height: calc(100vh - 4rem);
     display: flex;
     align-items: center;
-    padding: 4rem 0;
+    padding: 2rem 0 9rem;
     --hero-bg-h: 125vh;
     /* Hero is always dark, even in light theme */
     --hero-ink: #F2F2F2;
@@ -239,38 +212,44 @@ const { lang } = Astro.props;
     font-family: var(--font-mono);
   }
 
+  /* The name is always in the page; the typing effect only uncovers it, one character at a time. */
   .terminal-line {
-    font-family: var(--font-mono);
+    display: inline-block;
+    white-space: nowrap;
   }
 
   .terminal-line::before {
     content: '>';
     color: var(--hero-accent-text);
-    margin-right: 0.35em;
+    margin-right: 1ch;
   }
 
   .terminal-cursor {
     display: inline-block;
     color: var(--hero-accent-text);
     font-weight: 400;
-    margin-left: 0.05em;
-    opacity: 1;
   }
 
-  .terminal-cursor-blink {
-    animation: cursorBlink 1s step-end infinite;
+  @media (prefers-reduced-motion: no-preference) {
+    .terminal-line {
+      animation: typeName 1s steps(11) 0.3s backwards;
+    }
+    .terminal-cursor {
+      animation: moveCursor 1s steps(11) 0.3s backwards, cursorBlink 1s step-end 1.4s 6;
+    }
+  }
+
+  @keyframes typeName {
+    from { clip-path: inset(0 11ch 0 0); }
+    to { clip-path: inset(0); }
+  }
+
+  @keyframes moveCursor {
+    from { transform: translateX(-11ch); }
   }
 
   @keyframes cursorBlink {
-    0%, 100% { opacity: 1; }
     50% { opacity: 0; }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .terminal-cursor-blink {
-      animation: none;
-      opacity: 1;
-    }
   }
 
   .hero-role {
@@ -312,56 +291,77 @@ const { lang } = Astro.props;
   }
 
   .hero-chart {
-    position: relative;
+    display: block;
     width: 100%;
-    max-width: 480px;
-    margin: 0 auto;
+    color: var(--hero-ink);
+    text-decoration: none;
+  }
+
+  .hero-chart-title {
+    display: block;
+    max-width: 24ch;
+    font-size: clamp(1.15rem, 1.9vw, 1.5rem);
+    font-weight: 600;
+    line-height: 1.25;
+    text-wrap: balance;
+  }
+
+  .hero-chart:hover .hero-chart-title {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .hero-chart-note {
+    display: block;
+    max-width: 44ch;
+    color: var(--hero-muted);
+    font-size: 0.85rem;
   }
 
   .chart-svg {
+    display: block;
     width: 100%;
     height: auto;
+    margin: 1rem 0;
     overflow: visible;
   }
 
   .chart-label {
-    font-family: var(--font-mono);
-    font-size: 10px;
+    font-size: 14px;
+    fill: var(--hero-muted);
   }
 
-  .chart-axis {
+  .chart-value {
+    font-size: 24px;
+    font-weight: 600;
+    fill: var(--hero-ink);
+  }
+
+  .chart-zero {
     stroke: var(--hero-chip-border);
-    stroke-width: 1;
-  }
-
-  .chart-tick {
-    font-family: var(--font-mono);
-    font-size: 9px;
   }
 
   .chart-line {
-    stroke: #8AA4C8;
-    stroke-width: 3;
+    fill: none;
+    stroke-width: 3.5;
     stroke-linecap: round;
-    stroke-dasharray: 600;
-    stroke-dashoffset: 600;
-    animation: drawLine 2.5s ease-out forwards;
+    stroke-linejoin: round;
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+    animation: drawLine 1.8s cubic-bezier(0.32, 0.72, 0, 1) 0.4s backwards;
   }
 
-  .chart-area {
-    opacity: 0;
-    animation: fadeArea 1s ease-out 1.5s forwards;
+  .chart-line-healthy {
+    stroke: #8A8A8A;
+  }
+
+  .chart-line-falling {
+    stroke: #8AA4C8;
   }
 
   @keyframes drawLine {
-    to {
-      stroke-dashoffset: 0;
-    }
-  }
-
-  @keyframes fadeArea {
-    to {
-      opacity: 1;
+    from {
+      stroke-dashoffset: 1;
     }
   }
 
@@ -374,11 +374,6 @@ const { lang } = Astro.props;
       transform: none;
     }
     .chart-line {
-      stroke-dashoffset: 0;
-      animation: none;
-    }
-    .chart-area {
-      opacity: 1;
       animation: none;
     }
   }
@@ -392,7 +387,9 @@ const { lang } = Astro.props;
       justify-content: center;
     }
     .hero-chart {
-      max-width: 360px;
+      max-width: 480px;
+      margin: 0 auto;
+      text-align: left;
     }
   }
 

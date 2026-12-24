@@ -1,55 +1,53 @@
 ---
-import { getAllTools, meta, type Lang } from '../lib/data';
+import { getToolGroups, meta, t, type Lang } from '../lib/data';
 
 export interface Props {
   lang: Lang;
 }
 
 const { lang } = Astro.props;
-const tools = getAllTools();
 ---
 
-<section class="stack-strip">
+<section class="stack-strip" aria-labelledby="stack-title">
   <div class="container">
-    <div class="stack-scroll" tabindex="0" role="group" aria-label={meta[lang].stack}>
-      {tools.map(tool => (
-        <span class="chip">{tool}</span>
+    <h2 class="stack-title" id="stack-title">{meta[lang].stack}</h2>
+    <dl class="stack-groups">
+      {getToolGroups().map(group => (
+        <div>
+          <dt>{t(group.name, lang)}</dt>
+          <dd>{group.tools.join(', ')}</dd>
+        </div>
       ))}
-    </div>
+    </dl>
   </div>
 </section>
 
 <style>
   .stack-strip {
-    padding: 1.5rem 0;
+    padding: 3rem 0;
     border-top: 1px solid var(--chip-border);
     border-bottom: 1px solid var(--chip-border);
-    background: transparent;
   }
 
-  .stack-scroll {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.6rem;
+  .stack-title {
+    margin: 0 0 1.5rem;
+    font-size: 1.25rem;
   }
 
-  @media (max-width: 640px) {
-    .stack-scroll {
-      justify-content: flex-start;
-      overflow-x: auto;
-      flex-wrap: nowrap;
-      padding-bottom: 0.5rem;
-      padding-right: 1.5rem;
-      scrollbar-width: none;
-      -webkit-mask-image: linear-gradient(to right, black calc(100% - 2.5rem), transparent 100%);
-      mask-image: linear-gradient(to right, black calc(100% - 2.5rem), transparent 100%);
-    }
-    .stack-scroll::-webkit-scrollbar {
-      display: none;
-    }
-    .chip {
-      white-space: nowrap;
-    }
+  .stack-groups {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+    gap: 1.5rem 2rem;
+    margin: 0;
+  }
+
+  dt {
+    margin-bottom: 0.25rem;
+    font-weight: 600;
+  }
+
+  dd {
+    margin: 0;
+    color: var(--muted);
   }
 </style>

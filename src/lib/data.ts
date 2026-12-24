@@ -34,6 +34,8 @@ export interface Project {
   results_note: { es: string; en: string } | null;
   results_source: string | null;
   cover: string | null;
+  cover_en?: string;
+  headline: { value: { es: string; en: string }; label: { es: string; en: string } } | null;
   gallery: string[];
   gallery_alt?: { es: string; en: string }[];
   local: {
@@ -54,6 +56,7 @@ export function getProjectById(id: string): Project | undefined {
 
 type ThemeData = {
   id: string;
+  short: { es: string; en: string };
   title: { es: string; en: string };
   description: { es: string; en: string };
   featured: string;
@@ -125,17 +128,12 @@ export function getResults(project: Project, lang: Lang): { items: string[]; not
   return { items };
 }
 
-export function getAllTools(): string[] {
-  const set = new Set<string>();
-  for (const p of projects) {
-    for (const tool of getTools(p)) set.add(tool);
+export function getToolGroups() {
+  const used = new Set(projects.flatMap(getTools));
+  for (const tool of toolGroups.flatMap(g => g.tools)) {
+    if (!used.has(tool)) throw new Error(`No project uses this tool: ${tool}`);
   }
-  const skills = [
-    'Python', 'SQL', 'Databricks', 'PySpark', 'scikit-learn', 'TensorFlow',
-    'Power BI', 'Looker Studio', 'pandas', 'MLflow', 'Hugging Face Transformers'
-  ];
-  for (const s of skills) set.add(s);
-  return Array.from(set).sort();
+  return toolGroups;
 }
 
 export function getCourse(project: Project, lang: Lang): string {
@@ -166,16 +164,22 @@ export const nav = {
 export const meta = {
   es: {
     title: 'Gary Daniel Abrigo — Analista de datos',
-    description: 'Portafolio de análisis de datos, machine learning y visualización. Proyectos reales con métricas verificadas.',
+    description: 'Portafolio de análisis de datos, machine learning y visualización. Proyectos con métricas verificadas.',
     role: 'Analista de datos · Data Science',
     heroTagline: 'Contador/Auditor y Analista de Datos, especializado en la extracción, validación y reporting estratégico de datos clave.',
     valueLine: 'Convierto datos en decisiones: tableros con historia, modelos evaluados con honestidad.',
     ctaProjects: 'Ver proyectos',
     ctaCv: 'Descargar CV',
-    stack: 'Stack',
-    featuredOverline: 'Proyecto destacado',
+    stack: 'Herramientas principales',
+    openApp: 'Abrir la app',
+    appNote: 'Puede tardar cerca de un minuto en arrancar. Si aparece en pausa, pulsa el botón para despertarla.',
+    newTab: 'se abre en otra pestaña',
+    prevProject: 'Anterior',
+    nextProject: 'Siguiente',
+    moreIn: 'Más proyectos del tema',
+    keyResult: 'Resultado principal',
     projectsTitle: 'Proyectos',
-    projectsIntro: (n: number, themes: number) => `${n} proyectos en ${themes} temas. Cada tema abre con uno destacado y sigue con todos los demás.`,
+    projectsIntro: (n: number, themes: number) => `${n} proyectos en ${themes} temas. Elige un tema o recórrelos todos.`,
     themesLabel: 'Temas de los proyectos',
     aboutTitle: 'Sobre mí',
     aboutText: 'Contador/Auditor y Analista de Datos con base contable. Especializado en extracción, validación y reporting estratégico de datos clave (ventas, inventario, nóminas/ISR). Domino Excel avanzado, SQL, Python, Power BI, Looker Studio y Databricks para automatizar procesos y generar inteligencia de negocio. Formación continua en Data Science e IT Management.',
@@ -201,16 +205,22 @@ export const meta = {
   },
   en: {
     title: 'Gary Daniel Abrigo — Data Analyst',
-    description: 'Portfolio of data analysis, machine learning and visualisation. Real projects with verified metrics.',
+    description: 'Portfolio of data analysis, machine learning and visualisation. Projects with verified metrics.',
     role: 'Data Analyst · Data Science',
     heroTagline: 'Accountant/Auditor and Data Analyst specialised in extracting, validating and strategically reporting key data.',
     valueLine: 'Turning data into decisions: dashboards with a story, models evaluated honestly.',
     ctaProjects: 'View projects',
     ctaCv: 'Download CV',
-    stack: 'Stack',
-    featuredOverline: 'Featured project',
+    stack: 'Main tools',
+    openApp: 'Open the app',
+    appNote: 'It can take about a minute to start. If it shows as asleep, press the button to wake it.',
+    newTab: 'opens in a new tab',
+    prevProject: 'Previous',
+    nextProject: 'Next',
+    moreIn: 'More projects in this theme',
+    keyResult: 'Key result',
     projectsTitle: 'Projects',
-    projectsIntro: (n: number, themes: number) => `${n} projects across ${themes} themes. Each theme opens with a featured project, followed by all the others.`,
+    projectsIntro: (n: number, themes: number) => `${n} projects across ${themes} themes. Pick a theme or browse them all.`,
     themesLabel: 'Project themes',
     aboutTitle: 'About me',
     aboutText: 'Accountant/Auditor and Data Analyst with an accounting background. Specialised in extracting, validating and strategically reporting key data (sales, inventory, payroll/ISR). Advanced Excel, SQL, Python, Power BI, Looker Studio and Databricks for process automation and business intelligence. Continuing education in Data Science and IT Management.',
@@ -305,6 +315,32 @@ export function assetPath(src: string | null | undefined): string | null {
   if (src.startsWith('http://') || src.startsWith('https://') || src.startsWith('/')) return src;
   return '/' + src.replace(/^\//, '');
 }
+
+// Covers with text exist in both languages; the rest share one image.
+export function coverPath(project: Project, lang: Lang): string | null {
+  return (lang === 'en' && project.cover_en) || project.cover;
+}
+
+export function coverAlt(project: Project, lang: Lang): string {
+  if (project.cover_en && project.headline) {
+    return `${t(project.title, lang)}: ${t(project.headline.value, lang)} ${t(project.headline.label, lang)}`;
+  }
+  const i = project.cover ? project.gallery.indexOf(project.cover) : -1;
+  return i >= 0 && project.gallery_alt?.[i] ? t(project.gallery_alt[i], lang) : `${t(project.title, lang)}: ${t(project.tagline, lang)}`;
+}
+
+export const thumbPath = (src: string | null) => assetPath(src)?.replace('.webp', '-thumb.webp') ?? null;
+
+// Streamlit's free tier puts idle apps to sleep, so those links carry a start-up notice.
+export const isSleepyApp = (url: string) => new URL(url).hostname.endsWith('.streamlit.app');
+
+// The tools that carry the work, grouped. Every name must appear in at least one project.
+export const toolGroups = [
+  { name: { es: 'Análisis', en: 'Analysis' }, tools: ['Python', 'pandas', 'SQL', 'R'] },
+  { name: { es: 'Modelos', en: 'Models' }, tools: ['scikit-learn', 'TensorFlow / Keras', 'PyTorch', 'MLflow'] },
+  { name: { es: 'Datos en plataforma', en: 'Data platforms' }, tools: ['Databricks', 'PySpark', 'Confluent Cloud (Kafka)', 'Unity Catalog'] },
+  { name: { es: 'Presentación', en: 'Presentation' }, tools: ['Looker Studio', 'Streamlit', 'matplotlib', 'Vercel'] }
+];
 
 // Real cover dimensions, so lazy images reserve their space and theme links land where they should.
 export function coverSize(src: string | null): { width: number; height: number } {

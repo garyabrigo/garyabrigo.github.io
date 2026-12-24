@@ -68,9 +68,19 @@ const labels = nav[lang];
           </ul>
         </nav>
         <div class="header-actions">
-          <a href={otherPath} class="lang-switch" lang={otherLang} aria-label={otherLang === 'es' ? 'Cambiar a español' : 'Switch to English'}>
-            {otherLang.toUpperCase()}
-          </a>
+          <div class="lang-switch" role="group" aria-label={lang === 'es' ? 'Idioma' : 'Language'}>
+            {(['es', 'en'] as const).map(code => code === lang ? (
+              <span class="lang-option" aria-current="true">
+                <span aria-hidden="true">{code.toUpperCase()}</span>
+                <span class="visually-hidden">{code === 'es' ? 'Español, idioma actual' : 'English, current language'}</span>
+              </span>
+            ) : (
+              <a href={otherPath} class="lang-option" lang={code} hreflang={code} data-lang-link>
+                <span aria-hidden="true">{code.toUpperCase()}</span>
+                <span class="visually-hidden">{code === 'es' ? 'Cambiar a español' : 'Switch to English'}</span>
+              </a>
+            ))}
+          </div>
           <button
             class="nav-toggle"
             type="button"
@@ -102,7 +112,7 @@ const labels = nav[lang];
           {cvEnabled && (
             <a href={cvHref(lang)}>{labels.cv}</a>
           )}
-          <a href={otherPath} lang={otherLang}>{otherLang === 'es' ? 'Español' : 'English'}</a>
+          <a href={otherPath} lang={otherLang} hreflang={otherLang} data-lang-link>{otherLang === 'es' ? 'Español' : 'English'}</a>
         </div>
       </div>
     </footer>
@@ -117,6 +127,21 @@ const labels = nav[lang];
       })();
     </script>
     <Particles />
+
+    <script>
+      // Switching language keeps the reader's place: section ids are the same in both languages.
+      document.querySelectorAll<HTMLAnchorElement>('[data-lang-link]').forEach(link => {
+        link.addEventListener('click', () => {
+          const line = innerHeight * 0.4;
+          let current = '';
+          document.querySelectorAll<HTMLElement>('main [data-place]').forEach(el => {
+            const r = el.getBoundingClientRect();
+            if (r.top <= line && r.bottom > 0) current = el.id;
+          });
+          link.hash = current;
+        });
+      });
+    </script>
 
     <script>
       // Cinematic scroll layer: skipped entirely (and never downloaded) for reduced motion / Save-Data.
@@ -230,20 +255,37 @@ const labels = nav[lang];
   }
 
   .lang-switch {
-    font-family: var(--font-mono);
-    font-weight: 600;
-    font-size: 0.85rem;
-    color: var(--muted);
+    display: flex;
     border: 1px solid var(--chip-border);
-    border-radius: 4px;
-    padding: 0.35rem 0.5rem;
+    border-radius: 6px;
+    overflow: clip;
+  }
+
+  .lang-option {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: var(--muted);
     text-decoration: none;
   }
 
-  .lang-switch:hover,
-  .lang-switch:focus {
-    color: var(--brand);
-    border-color: var(--brand);
+  .lang-option[aria-current] {
+    background: var(--ink);
+    color: #000000;
+  }
+
+  a.lang-option:hover,
+  a.lang-option:focus-visible {
+    color: var(--ink);
+    background: var(--surface);
+  }
+
+  a.lang-option:focus-visible {
+    outline-offset: -3px;
   }
 
   .nav-toggle {
@@ -252,8 +294,8 @@ const labels = nav[lang];
     justify-content: center;
     align-items: center;
     gap: 5px;
-    width: 2.25rem;
-    height: 2.25rem;
+    width: 2.75rem;
+    height: 2.75rem;
     border: 1px solid var(--chip-border);
     border-radius: 4px;
     background: transparent;
