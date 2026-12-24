@@ -133,9 +133,13 @@ export function getToolGroups() {
   for (const tool of toolGroups.flatMap(g => g.tools)) {
     if (!used.has(tool)) throw new Error(`No project uses this tool: ${tool}`);
   }
-  // Assistants used to do the work, not listed in any single project.
+  // Used at work or to do the work, so not listed in any single project.
   return [
     ...toolGroups,
+    {
+      name: { es: 'En el trabajo', en: 'At work' },
+      tools: ['Power BI', 'Power Automate', 'PostgreSQL', 'SAP']
+    },
     {
       name: { es: 'Agentes de IA', en: 'AI agents' },
       tools: ['Claude Code', 'Codex', 'OpenCode', 'GitHub Copilot']
@@ -365,7 +369,7 @@ export const toolGroups = [
   { name: { es: 'Análisis', en: 'Analysis' }, tools: ['Python', 'pandas', 'SQL', 'R'] },
   { name: { es: 'Modelos', en: 'Models' }, tools: ['scikit-learn', 'TensorFlow / Keras', 'PyTorch', 'MLflow'] },
   { name: { es: 'Datos en plataforma', en: 'Data platforms' }, tools: ['Databricks', 'PySpark', 'Confluent Cloud (Kafka)', 'Unity Catalog'] },
-  { name: { es: 'Presentación', en: 'Presentation' }, tools: ['Power BI', 'Looker Studio', 'Streamlit', 'matplotlib', 'Vercel'] }
+  { name: { es: 'Presentación', en: 'Presentation' }, tools: ['Looker Studio', 'Streamlit', 'matplotlib', 'Vercel'] }
 ];
 
 // Real cover dimensions, so lazy images reserve their space and theme links land where they should.
