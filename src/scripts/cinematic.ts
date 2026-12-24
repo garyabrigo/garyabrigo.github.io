@@ -68,6 +68,12 @@ export function init() {
   gsap.ticker.lagSmoothing(0);
   root.classList.add('has-cinematic');
 
+  // Arriving with a #hash (e.g. "Back" from a project): starting Lenis can cancel the browser's own
+  // smooth jump, so finish it here. Reloads and back/forward keep their restored position.
+  const nav = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming | undefined;
+  const target = location.hash.length > 1 ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
+  if (target && nav?.type === 'navigate') lenis.scrollTo(target, { immediate: true, force: true });
+
   // Section titles: masked word rise.
   for (const title of $$('.section-title')) {
     const words = splitWords(title);

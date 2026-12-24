@@ -2,8 +2,7 @@
 import Layout from '../layouts/Layout.astro';
 import Hero from '../components/Hero.astro';
 import StackStrip from '../components/StackStrip.astro';
-import FeaturedProjects from '../components/FeaturedProjects.astro';
-import MoreProjects from '../components/MoreProjects.astro';
+import ProjectsByTheme from '../components/ProjectsByTheme.astro';
 import About from '../components/About.astro';
 import Contact from '../components/Contact.astro';
 import { meta } from '../lib/data';
@@ -20,8 +19,7 @@ const m = meta[lang];
 >
   <Hero lang={lang} />
   <StackStrip lang={lang} />
-  <FeaturedProjects lang={lang} />
-  <MoreProjects lang={lang} />
+  <ProjectsByTheme lang={lang} />
   <About lang={lang} />
   <Contact lang={lang} />
 </Layout>

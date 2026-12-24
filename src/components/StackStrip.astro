@@ -9,9 +9,9 @@ const { lang } = Astro.props;
 const tools = getAllTools();
 ---
 
-<section class="stack-strip" aria-label={meta[lang].stack}>
+<section class="stack-strip">
   <div class="container">
-    <div class="stack-scroll">
+    <div class="stack-scroll" tabindex="0" role="group" aria-label={meta[lang].stack}>
       {tools.map(tool => (
         <span class="chip">{tool}</span>
       ))}

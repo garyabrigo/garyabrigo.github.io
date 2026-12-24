@@ -4,10 +4,12 @@ import { assetPath, type Lang } from '../lib/data';
 export interface Props {
   lang: Lang;
   images: string[];
+  alts?: string[];
   title: string;
 }
 
-const { lang, images, title } = Astro.props;
+const { lang, images, alts, title } = Astro.props;
+const altFor = (i: number) => alts?.[i] || `${title} — ${i + 1}`;
 const galleryLabel = lang === 'es' ? 'Galería' : 'Gallery';
 const closeLabel = lang === 'es' ? 'Cerrar' : 'Close';
 const prevLabel = lang === 'es' ? 'Anterior' : 'Previous';
@@ -23,13 +25,13 @@ const enlargeLabel = lang === 'es' ? 'Ampliar imagen' : 'Enlarge image';
         type="button"
         class="gallery-thumb"
         data-src={assetPath(img)}
-        data-alt={`${title} — ${i + 1}`}
+        data-alt={altFor(i)}
         data-index={i}
-        aria-label={`${enlargeLabel} ${i + 1}`}
+        aria-label={alts?.[i] ? `${enlargeLabel} ${i + 1}: ${alts[i]}` : `${enlargeLabel} ${i + 1}`}
       >
         <img
           src={assetPath(img)?.replace('.webp', '-thumb.webp')}
-          alt={`${title} — ${i + 1}`}
+          alt={altFor(i)}
           loading="lazy"
           width="320"
           height="200"
@@ -168,6 +170,10 @@ const enlargeLabel = lang === 'es' ? 'Ampliar imagen' : 'Enlarge image';
 </script>
 
 <style>
+  .gallery-block {
+    margin-bottom: 2.5rem;
+  }
+
   .gallery-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));

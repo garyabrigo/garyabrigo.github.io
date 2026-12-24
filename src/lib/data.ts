@@ -14,6 +14,7 @@ export interface Project {
   order: number;
   featured: boolean;
   category: string;
+  theme: string;
   context: {
     type: { es: string; en: string };
     course: { es: string; en: string };
@@ -34,6 +35,7 @@ export interface Project {
   results_source: string | null;
   cover: string | null;
   gallery: string[];
+  gallery_alt?: { es: string; en: string }[];
   local: {
     root: string;
     folder: string;
@@ -50,17 +52,41 @@ export function getProjectById(id: string): Project | undefined {
   return projects.find(p => p.id === id);
 }
 
-export function getFeaturedProjects(): Project[] {
-  return projects.filter(p => p.featured).sort((a, b) => a.order - b.order);
-}
+type ThemeData = {
+  id: string;
+  title: { es: string; en: string };
+  description: { es: string; en: string };
+  featured: string;
+  projects: string[];
+};
 
-export function getMoreProjects(): Project[] {
-  return projects.filter(p => !p.featured).sort((a, b) => a.order - b.order);
+// Home page groups: one featured project opens each theme and the rest are listed below it.
+// Every project must belong to exactly one theme, so none can silently drop off the home page.
+export function getThemes() {
+  const themes = (projectsData.themes as ThemeData[]).map(theme => {
+    const items = theme.projects.map(id => {
+      const project = getProjectById(id);
+      if (!project) throw new Error(`Theme ${theme.id} lists an unknown project: ${id}`);
+      return project;
+    });
+    return {
+      ...theme,
+      projects: items,
+      featured: items.find(p => p.id === theme.featured) ?? items[0],
+      rest: items.filter(p => p.id !== theme.featured)
+    };
+  });
+  const listed = themes.flatMap(theme => theme.projects.map(p => p.id));
+  if (listed.length !== projects.length || new Set(listed).size !== projects.length) {
+    throw new Error('Every project must belong to exactly one theme');
+  }
+  return themes;
 }
 
 export function t(obj: { es: string; en: string } | undefined, lang: Lang): string {
   if (!obj) return '';
-  return obj[lang] || obj.es || '';
+  // Keep the number and its % sign on the same line (Spanish writes them with a space).
+  return (obj[lang] || obj.es || '').replace(/(\d) %/g, '$1\u00a0%');
 }
 
 export function getStatus(status: string): 'verified' | 'partial' | 'pending' | 'incomplete' {
@@ -148,7 +174,9 @@ export const meta = {
     ctaCv: 'Descargar CV',
     stack: 'Stack',
     featuredOverline: 'Proyecto destacado',
-    moreProjects: 'Más proyectos',
+    projectsTitle: 'Proyectos',
+    projectsIntro: (n: number, themes: number) => `${n} proyectos en ${themes} temas. Cada tema abre con uno destacado y sigue con todos los demás.`,
+    themesLabel: 'Temas de los proyectos',
     aboutTitle: 'Sobre mí',
     aboutText: 'Contador/Auditor y Analista de Datos con base contable. Especializado en extracción, validación y reporting estratégico de datos clave (ventas, inventario, nóminas/ISR). Domino Excel avanzado, SQL, Python, Power BI, Looker Studio y Databricks para automatizar procesos y generar inteligencia de negocio. Formación continua en Data Science e IT Management.',
     educationTitle: 'Formación',
@@ -181,7 +209,9 @@ export const meta = {
     ctaCv: 'Download CV',
     stack: 'Stack',
     featuredOverline: 'Featured project',
-    moreProjects: 'More projects',
+    projectsTitle: 'Projects',
+    projectsIntro: (n: number, themes: number) => `${n} projects across ${themes} themes. Each theme opens with a featured project, followed by all the others.`,
+    themesLabel: 'Project themes',
     aboutTitle: 'About me',
     aboutText: 'Accountant/Auditor and Data Analyst with an accounting background. Specialised in extracting, validating and strategically reporting key data (sales, inventory, payroll/ISR). Advanced Excel, SQL, Python, Power BI, Looker Studio and Databricks for process automation and business intelligence. Continuing education in Data Science and IT Management.',
     educationTitle: 'Education',
@@ -274,6 +304,27 @@ export function assetPath(src: string | null | undefined): string | null {
   if (!src) return null;
   if (src.startsWith('http://') || src.startsWith('https://') || src.startsWith('/')) return src;
   return '/' + src.replace(/^\//, '');
+}
+
+// Real cover dimensions, so lazy images reserve their space and theme links land where they should.
+export function coverSize(src: string | null): { width: number; height: number } {
+  const fallback = { width: 1600, height: 1000 };
+  if (!src) return fallback;
+  const file = path.join(path.dirname(PROJECTS_JSON_PATH), src);
+  if (!fs.existsSync(file)) return fallback;
+  const b = fs.readFileSync(file).subarray(0, 30);
+  switch (b.toString('latin1', 12, 16)) {
+    case 'VP8 ':
+      return { width: b.readUInt16LE(26) & 0x3fff, height: b.readUInt16LE(28) & 0x3fff };
+    case 'VP8L': {
+      const bits = b.readUInt32LE(21);
+      return { width: (bits & 0x3fff) + 1, height: ((bits >> 14) & 0x3fff) + 1 };
+    }
+    case 'VP8X':
+      return { width: b.readUIntLE(24, 3) + 1, height: b.readUIntLE(27, 3) + 1 };
+    default:
+      return fallback;
+  }
 }
 
 // Pre-build helper: copy assets from the canonical source so rebuilds stay fresh.
