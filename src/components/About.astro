@@ -40,7 +40,7 @@ const agentHref = lang === 'es' ? '/es/proyectos/agente-ia-marketing/' : '/proje
           {certifications.map(cert => (
             <li>
               <span class="cert-name">{cert.name}</span>
-              <span class="cert-meta">{cert.issuer} · {cert.date}</span>
+              <span class="cert-meta">{[cert.issuer, cert.date].filter(Boolean).join(' · ')}</span>
             </li>
           ))}
         </ul>

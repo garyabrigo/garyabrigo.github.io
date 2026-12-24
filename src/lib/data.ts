@@ -194,9 +194,9 @@ export const meta = {
     themesLabel: 'Temas de los proyectos',
     aboutTitle: 'Sobre mí',
     aboutText: [
-      'Soy contador público y auditor, y analista de datos. Trabajo en Corporación Multi Inversiones (CMI), donde convierto datos financieros en reportes y tableros para Gerencia y automatizo tareas de los cierres contables.',
-      'Allí desarrollé una base financiera centralizada con SharePoint, Power Query, Power Automate y Power Apps que alimenta tableros en Power BI, y una aplicación en Python y PostgreSQL que genera asientos contables y guarda su historial para validarlos.',
-      'Hoy curso la Especialización en Data Science y la Maestría en IT Management, donde trabajo con machine learning, deep learning y Databricks.'
+      'Soy analista de datos con base de contador público y auditor. Convierto información financiera y operativa en reportes, tableros y automatizaciones que ayudan a decidir, y cuido que cada cifra se pueda rastrear hasta su origen.',
+      'Cada vez me muevo más hacia la ingeniería de datos: cómo llegan los datos, cómo se validan y cómo quedan listos para analizarse. En el día a día uso SQL, Python y PostgreSQL, y en mis proyectos de formación, Databricks, PySpark y Kafka.',
+      'Curso la Especialización en Data Science y la Maestría en IT Management, donde también practico machine learning y deep learning.'
     ],
     agentsTitle: 'Cómo trabajo con agentes de IA',
     agentsText: 'Uso Claude Code, Codex y OpenCode para programar, analizar datos y documentar, a veces con varios agentes en paralelo. En el día a día también uso GitHub Copilot y Microsoft 365 Copilot. Reviso las cifras contra su fuente antes de publicarlas.',
@@ -242,9 +242,9 @@ export const meta = {
     themesLabel: 'Project themes',
     aboutTitle: 'About me',
     aboutText: [
-      'I am a public accountant and auditor, and a data analyst. I work at Corporación Multi Inversiones (CMI), where I turn financial data into reports and dashboards for management and automate accounting-close tasks.',
-      'There I built a centralised financial database with SharePoint, Power Query, Power Automate and Power Apps that feeds Power BI dashboards, and a Python and PostgreSQL application that generates journal entries and keeps their history for validation.',
-      'I am currently studying a Specialisation in Data Science and a Master in IT Management, working with machine learning, deep learning and Databricks.'
+      'I am a data analyst with a background as a public accountant and auditor. I turn financial and operational information into reports, dashboards and automations that support decisions, and I make sure every figure can be traced back to its source.',
+      'I am moving further into data engineering: how data arrives, how it is validated and how it becomes ready for analysis. Day to day I use SQL, Python and PostgreSQL, and in my study projects Databricks, PySpark and Kafka.',
+      'I am studying a Specialisation in Data Science and a Master in IT Management, where I also practise machine learning and deep learning.'
     ],
     agentsTitle: 'How I work with AI agents',
     agentsText: 'I use Claude Code, Codex and OpenCode to write code, analyse data and document work, sometimes with several agents in parallel. Day to day I also use GitHub Copilot and Microsoft 365 Copilot. I check figures against their source before publishing them.',
@@ -292,7 +292,7 @@ export const certifications = [
   { name: 'Databricks Fundamentals Accreditation', issuer: 'Databricks', date: '2026' },
   { name: 'Microsoft Certified: Power Platform Fundamentals (PL-900)', issuer: 'Microsoft', date: '2025' },
   { name: 'Programa ONE Tech Foundation G8 - Data Science', issuer: 'Alura Latam', date: '2025' },
-  { name: 'Lean Six Sigma Yellow Belt Certified', issuer: 'Corporación Multi Inversiones', date: '2025' }
+  { name: 'Lean Six Sigma Yellow Belt Certified', issuer: '', date: '2025' }
 ];
 
 export const owner = projectsData.owner as {
